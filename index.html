@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Pomodoro Timer - Focus with the Pomodoro Technique">
+  <meta name="theme-color" content="#0d1117">
+  <title>Pomodoro Timer</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><circle cx='96' cy='96' r='92' fill='%23d64045'/><circle cx='96' cy='96' r='84' fill='%23e85c61'/></svg>">
+  <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><circle cx='96' cy='96' r='92' fill='%23d64045'/><circle cx='96' cy='96' r='84' fill='%23e85c61'/></svg>">
+
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0d1117;
+      color: #e6e6e6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s ease;
+    }
+
+    body.work-session {
+      background: linear-gradient(135deg, #1a1f2e 0%, #2d2416 100%);
+    }
+
+    body.break-session {
+      background: linear-gradient(135deg, #0d1117 0%, #1a2838 100%);
+    }
+
+    main {
+      width: 100%;
+      height: 100%;
+      max-width: 480px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      position: relative;
+    }
+
+    .timer-container {
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .session-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px;
+      color: #c4a882;
+      margin-bottom: 16px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+
+    .session-label.break {
+      color: #6ba3d4;
+    }
+
+    .display {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 120px;
+      font-weight: 700;
+      line-height: 1;
+      margin: 20px 0;
+      color: #c4a882;
+      transition: color 0.3s ease;
+      letter-spacing: -2px;
+    }
+
+    .display.break {
+      color: #6ba3d4;
+    }
+
+    .session-counter {
+      font-size: 14px;
+      color: #888;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 30px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+      background: #c4a882;
+      color: #0d1117;
+      padding: 14px 36px;
+      font-size: 15px;
+    }
+
+    .btn-primary:hover {
+      background: #d4b896;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(196, 168, 130, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(196, 168, 130, 0.1);
+      color: #c4a882;
+      border: 1px solid rgba(196, 168, 130, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(196, 168, 130, 0.15);
+      border-color: rgba(196, 168, 130, 0.5);
+    }
+
+    .btn-small {
+      padding: 8px 16px;
+      font-size: 12px;
+    }
+
+    .settings-btn {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      background: rgba(196, 168, 130, 0.1);
+      color: #c4a882;
+      border: 1px solid rgba(196, 168, 130, 0.2);
+      border-radius: 50%;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .settings-btn:hover {
+      background: rgba(196, 168, 130, 0.15);
+    }
+
+    .info-btn {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      background: rgba(196, 168, 130, 0.1);
+      color: #c4a882;
+      border: 1px solid rgba(196, 168, 130, 0.2);
+      border-radius: 50%;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .info-btn:hover {
+      background: rgba(196, 168, 130, 0.15);
+    }
+
+    /* Onboarding Overlay */
+    .onboarding-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 17, 23, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .onboarding-overlay.hidden {
+      display: none;
+    }
+
+    .onboarding-content {
+      background: linear-gradient(135deg, #1a1f2e 0%, #2d2416 100%);
+      border: 1px solid rgba(196, 168, 130, 0.2);
+      border-radius: 12px;
+      padding: 40px 30px;
+      max-width: 420px;
+      text-align: center;
+    }
+
+    .onboarding-icon {
+      font-size: 64px;
+      margin-bottom: 20px;
+    }
+
+    .onboarding-content h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      color: #c4a882;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .onboarding-content p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: #ccc;
+      margin-bottom: 30px;
+    }
+
+    .onboarding-content button {
+      width: 100%;
+    }
+
+    /* Settings Modal */
+    .settings-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 17, 23, 0.95);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      padding: 20px;
+      backdrop-filter: blur(4px);
+    }
+
+    .settings-modal.hidden {
+      display: none;
+    }
+
+    .settings-content {
+      background: linear-gradient(135deg, #1a1f2e 0%, #2d2416 100%);
+      border: 1px solid rgba(196, 168, 130, 0.2);
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 400px;
+      width: 100%;
+    }
+
+    .settings-content h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      color: #c4a882;
+      margin-bottom: 24px;
+      font-weight: 600;
+    }
+
+    .setting-group {
+      margin-bottom: 24px;
+    }
+
+    .setting-group label {
+      display: block;
+      font-size: 14px;
+      color: #aaa;
+      margin-bottom: 8px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .setting-group input {
+      width: 100%;
+      padding: 10px 12px;
+      background: rgba(196, 168, 130, 0.05);
+      border: 1px solid rgba(196, 168, 130, 0.2);
+      border-radius: 6px;
+      color: #e6e6e6;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+    }
+
+    .setting-group input:focus {
+      outline: none;
+      border-color: rgba(196, 168, 130, 0.5);
+      background: rgba(196, 168, 130, 0.08);
+    }
+
+    .settings-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 28px;
+    }
+
+    .daily-count {
+      position: absolute;
+      bottom: 20px;
+      left: 20px;
+      font-size: 13px;
+      color: #666;
+      letter-spacing: 0.5px;
+    }
+
+    /* Responsive */
+    @media (max-width: 600px) {
+      .display {
+        font-size: 80px;
+      }
+
+      .session-label {
+        font-size: 16px;
+      }
+
+      button {
+        padding: 11px 22px;
+        font-size: 13px;
+      }
+
+      .btn-primary {
+        padding: 12px 30px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .display {
+        font-size: 60px;
+      }
+
+      .timer-container {
+        margin-top: -40px;
+      }
+
+      .controls {
+        margin-top: 20px;
+        gap: 8px;
+      }
+
+      button {
+        padding: 10px 18px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body class="work-session">
+  <main>
+    <button class="info-btn" id="infoBtn" title="About">ℹ</button>
+    <button class="settings-btn" id="settingsBtn" title="Settings">⚙</button>
+
+    <div class="timer-container">
+      <div class="session-label" id="sessionLabel">Work Session</div>
+      <div class="display" id="display">25:00</div>
+      <div class="session-counter" id="sessionCounter">Pomodoro 1 of 4</div>
+
+      <div class="controls">
+        <button class="btn-primary" id="startBtn">Start</button>
+        <button class="btn-secondary btn-small" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="daily-count">
+      <span id="dailyCount">Today: 0 sessions</span>
+    </div>
+  </main>
+
+  <!-- Onboarding Overlay -->
+  <div class="onboarding-overlay" id="onboardingOverlay">
+    <div class="onboarding-content">
+      <div class="onboarding-icon">🍅</div>
+      <h1>Pomodoro Timer</h1>
+      <p>The Pomodoro Technique: 25 minutes of focused work, then a 5-minute break. After 4 sessions, take a 15-minute long break. This simple rhythm is one of the most effective productivity tools ever created.</p>
+      <p style="font-size: 13px; color: #999; margin-bottom: 20px;">Tap Start and focus.</p>
+      <button class="btn-primary" id="startOnboardingBtn">Start</button>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="settings-modal hidden" id="settingsModal">
+    <div class="settings-content">
+      <h2>Settings</h2>
+
+      <div class="setting-group">
+        <label for="workDuration">Work Duration (minutes)</label>
+        <input type="number" id="workDuration" min="1" max="60" value="25">
+      </div>
+
+      <div class="setting-group">
+        <label for="breakDuration">Break Duration (minutes)</label>
+        <input type="number" id="breakDuration" min="1" max="30" value="5">
+      </div>
+
+      <div class="setting-group">
+        <label for="longBreakDuration">Long Break Duration (minutes)</label>
+        <input type="number" id="longBreakDuration" min="1" max="60" value="15">
+      </div>
+
+      <div class="settings-actions">
+        <button class="btn-secondary btn-small" id="closeSettingsBtn">Cancel</button>
+        <button class="btn-primary btn-small" id="saveSettingsBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Service Worker Registration
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js')
+        .then(reg => console.log('Service Worker registered'))
+        .catch(err => console.log('SW registration failed:', err));
+    }
+
+    // State Management
+    let workDuration = 25;
+    let breakDuration = 5;
+    let longBreakDuration = 15;
+    let isRunning = false;
+    let isWorkSession = true;
+    let sessionCount = 1;
+    let timeRemaining = workDuration * 60;
+    let timerInterval = null;
+    let wakeLock = null;
+
+    // DOM Elements
+    const display = document.getElementById('display');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const sessionLabel = document.getElementById('sessionLabel');
+    const sessionCounter = document.getElementById('sessionCounter');
+    const dailyCount = document.getElementById('dailyCount');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const infoBtn = document.getElementById('infoBtn');
+    const onboardingOverlay = document.getElementById('onboardingOverlay');
+    const startOnboardingBtn = document.getElementById('startOnboardingBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsBtn2 = document.getElementById('settingsBtn');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+    const workDurationInput = document.getElementById('workDuration');
+    const breakDurationInput = document.getElementById('breakDuration');
+    const longBreakDurationInput = document.getElementById('longBreakDuration');
+    const body = document.body;
+
+    // Load Settings from localStorage
+    function loadSettings() {
+      const saved = localStorage.getItem('pomodoroSettings');
+      if (saved) {
+        const settings = JSON.parse(saved);
+        workDuration = settings.workDuration || 25;
+        breakDuration = settings.breakDuration || 5;
+        longBreakDuration = settings.longBreakDuration || 15;
+      }
+      timeRemaining = workDuration * 60;
+    }
+
+    // Load Initial State
+    function loadInitialState() {
+      const hasOnboarded = localStorage.getItem('pomodoroOnboarded');
+      if (!hasOnboarded) {
+        onboardingOverlay.classList.remove('hidden');
+      } else {
+        onboardingOverlay.classList.add('hidden');
+      }
+      updateDisplay();
+      updateDailyCount();
+    }
+
+    // Update Display
+    function updateDisplay() {
+      const minutes = Math.floor(timeRemaining / 60);
+      const seconds = timeRemaining % 60;
+      display.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+      document.title = `${display.textContent} - Pomodoro`;
+    }
+
+    // Update Session Label and Counter
+    function updateSessionUI() {
+      if (isWorkSession) {
+        sessionLabel.textContent = 'Work Session';
+        sessionLabel.classList.remove('break');
+        display.classList.remove('break');
+        body.classList.remove('break-session');
+        body.classList.add('work-session');
+      } else {
+        sessionLabel.textContent = sessionCount % 4 === 0 ? 'Long Break' : 'Short Break';
+        sessionLabel.classList.add('break');
+        display.classList.add('break');
+        body.classList.remove('work-session');
+        body.classList.add('break-session');
+      }
+      sessionCounter.textContent = `Pomodoro ${sessionCount} of 4`;
+    }
+
+    // Update Daily Count
+    function updateDailyCount() {
+      const today = new Date().toDateString();
+      const lastDate = localStorage.getItem('pomodoroLastDate');
+      let count = parseInt(localStorage.getItem('pomodoroSessionCount') || '0');
+
+      if (lastDate !== today) {
+        count = 0;
+        localStorage.setItem('pomodoroLastDate', today);
+      }
+
+      dailyCount.textContent = `Today: ${count} sessions`;
+    }
+
+    // Increment Daily Count
+    function incrementDailyCount() {
+      const today = new Date().toDateString();
+      const lastDate = localStorage.getItem('pomodoroLastDate');
+      let count = parseInt(localStorage.getItem('pomodoroSessionCount') || '0');
+
+      if (lastDate !== today) {
+        count = 0;
+        localStorage.setItem('pomodoroLastDate', today);
+      }
+
+      count++;
+      localStorage.setItem('pomodoroSessionCount', count);
+      updateDailyCount();
+    }
+
+    // Play Chime Sound (Web Audio API sine wave)
+    function playChime() {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = audioCtx.currentTime;
+
+      // Create oscillator
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      // Chime frequency: 528 Hz (sol note)
+      osc.frequency.setValueAtTime(528, now);
+      osc.frequency.exponentialRampToValueAtTime(264, now + 0.5);
+
+      gain.gain.setValueAtTime(0.3, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+
+      osc.start(now);
+      osc.stop(now + 0.5);
+    }
+
+    // Request Wake Lock
+    async function requestWakeLock() {
+      if ('wakeLock' in navigator && isRunning && isWorkSession) {
+        try {
+          wakeLock = await navigator.wakeLock.request('screen');
+        } catch (err) {
+          console.log('Wake Lock request failed:', err);
+        }
+      }
+    }
+
+    // Release Wake Lock
+    function releaseWakeLock() {
+      if (wakeLock) {
+        wakeLock.release();
+        wakeLock = null;
+      }
+    }
+
+    // Start/Pause Timer
+    function toggleTimer() {
+      isRunning = !isRunning;
+
+      if (isRunning) {
+        startBtn.textContent = 'Pause';
+        requestWakeLock();
+
+        timerInterval = setInterval(() => {
+          timeRemaining--;
+          updateDisplay();
+
+          if (timeRemaining <= 0) {
+            completeSession();
+          }
+        }, 1000);
+      } else {
+        startBtn.textContent = 'Resume';
+        clearInterval(timerInterval);
+        releaseWakeLock();
+      }
+    }
+
+    // Complete Session
+    function completeSession() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      startBtn.textContent = 'Start';
+      releaseWakeLock();
+      playChime();
+
+      if (isWorkSession) {
+        incrementDailyCount();
+        isWorkSession = false;
+
+        if (sessionCount % 4 === 0) {
+          timeRemaining = longBreakDuration * 60;
+        } else {
+          timeRemaining = breakDuration * 60;
+        }
+      } else {
+        isWorkSession = true;
+
+        if (sessionCount % 4 === 0) {
+          sessionCount = 1;
+        } else {
+          sessionCount++;
+        }
+
+        timeRemaining = workDuration * 60;
+      }
+
+      updateDisplay();
+      updateSessionUI();
+    }
+
+    // Reset Timer
+    function resetTimer() {
+      clearInterval(timerInterval);
+      isRunning = false;
+      isWorkSession = true;
+      sessionCount = 1;
+      timeRemaining = workDuration * 60;
+      startBtn.textContent = 'Start';
+      releaseWakeLock();
+      updateDisplay();
+      updateSessionUI();
+    }
+
+    // Settings Functions
+    function openSettings() {
+      settingsModal.classList.remove('hidden');
+      workDurationInput.value = workDuration;
+      breakDurationInput.value = breakDuration;
+      longBreakDurationInput.value = longBreakDuration;
+    }
+
+    function closeSettings() {
+      settingsModal.classList.add('hidden');
+    }
+
+    function saveSettings() {
+      const newWorkDuration = parseInt(workDurationInput.value);
+      const newBreakDuration = parseInt(breakDurationInput.value);
+      const newLongBreakDuration = parseInt(longBreakDurationInput.value);
+
+      if (newWorkDuration > 0 && newBreakDuration > 0 && newLongBreakDuration > 0) {
+        workDuration = newWorkDuration;
+        breakDuration = newBreakDuration;
+        longBreakDuration = newLongBreakDuration;
+
+        localStorage.setItem('pomodoroSettings', JSON.stringify({
+          workDuration,
+          breakDuration,
+          longBreakDuration
+        }));
+
+        resetTimer();
+        closeSettings();
+      }
+    }
+
+    // Event Listeners
+    startBtn.addEventListener('click', toggleTimer);
+    resetBtn.addEventListener('click', resetTimer);
+    settingsBtn.addEventListener('click', openSettings);
+    infoBtn.addEventListener('click', () => onboardingOverlay.classList.remove('hidden'));
+    startOnboardingBtn.addEventListener('click', () => {
+      localStorage.setItem('pomodoroOnboarded', 'true');
+      onboardingOverlay.classList.add('hidden');
+    });
+    closeSettingsBtn.addEventListener('click', closeSettings);
+    saveSettingsBtn.addEventListener('click', saveSettings);
+
+    // Keyboard Shortcuts
+    document.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !settingsModal.classList.contains('hidden') === false) {
+        e.preventDefault();
+        toggleTimer();
+      }
+    });
+
+    // Initialize
+    loadSettings();
+    loadInitialState();
+    updateSessionUI();
+  </script>
+</body>
+</html>
